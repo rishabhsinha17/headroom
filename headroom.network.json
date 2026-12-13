@@ -9,7 +9,7 @@
     }
   },
   "llm_config": {
-    "model_name": "headroom-unigram-v1"
+    "model_name": "headroom-tool-gru-v2"
   },
   "max_steps": 8,
   "sly_data_schema": {
@@ -64,7 +64,7 @@
           "additionalProperties": false
         }
       },
-      "instructions": "Infer the priority from the goal. Ask for clarification if ambiguous. For burst mode call the surge network with only demand. Pass the adjusted demand, latency limit in ms, budget in cents per hour, reserve flag and objective to engineer. Return the recommendation or exact one-constraint repairs. For a burst compare with the baseline. Recheck the first load above the selected fleet’s compliant capacity.",
+      "instructions": "Infer the priority from the goal. If two priorities have an explicit order, keep the first as the objective and compare the second under identical limits. Ask for clarification if ambiguous. For burst mode call the surge network with only demand. Pass the adjusted demand, latency limit in ms, budget in cents per hour, reserve flag and objective to engineer. Return the recommendation or exact one-constraint repairs. For a burst compare with the baseline. Recheck the first load above the selected fleet’s compliant capacity.",
       "tools": [
         "engineer",
         "surge"

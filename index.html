@@ -76,7 +76,7 @@
       </label>
       <div class="burst-block">
         <button id="burst" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 15 5-6 4 5 8-10m-6 0h6v6M3 20h18"/></svg><span id="burst-label">Test a traffic burst</span></button>
-        <p id="burst-note">Use a second agent’s sample of 20 launch windows.</p>
+        <p id="burst-note">Apply a second agent’s sample of launch traffic.</p>
         <button id="show-burst" class="link" hidden>Inspect the burst sample ↗</button>
         <button id="bundled" class="link" hidden>Use the bundled forecast</button>
       </div>
@@ -159,9 +159,9 @@
   <p>Traffic is split evenly. At each load we use the next measured utilization step in the sample curve. Above full capacity we report overload. The 95th percentile (p95) represents the latency met by 95% of requests.</p>
   <p>Headroom is the maximum whole requests per second within your p95 limit minus your test traffic. A negative number means a shortfall. The planner then checks the first whole baseline rate at which the selected fleet would fail. A different plan might become cheaper earlier.</p>
   <h3>What breaks a tie?</h3>
-  <p>The selected priority comes first. Remaining ties go to lower cost, lower latency, more headroom, then profile ID. A burst uses the 19th smallest of 20 simulated peak percentages and rounds traffic up.</p>
+  <p>The selected priority comes first. Remaining ties go to lower cost, lower latency, more headroom, then profile ID. For a burst, the forecast agent takes a percentile of the simulated peaks and rounds traffic up. Inspect the burst sample to see the calculation.</p>
   <h3>Where do the numbers come from?</h3>
-  <p>The local planner classifies short English goals using word frequencies. A second agent reads the <a href="./fleet.json">synthetic curves</a> through an in-tab MCP tool and evaluates each fleet. The optional forecast agent supplies a stress scenario. It receives only the baseline rate, inside this tab.</p>
+  <p>A small neural model in this tab reads short English priorities and selects tool calls. Ask for “cost over speed” to see a second quote in Agent trace. A second agent reads the <a href="./fleet.json">synthetic curves</a> through an in-tab MCP tool and evaluates each fleet. The optional forecast agent supplies a stress scenario. It receives only the baseline rate, inside this tab.</p>
   <p>Use the numbers to explore trade-offs. Real deployments need load tests, queueing and recovery measurements, and actual prices.</p>
 </dialog>
 <dialog id="trace-dialog" aria-labelledby="trace-title">
@@ -182,7 +182,7 @@
 </dialog>
 <dialog id="goal-dialog" aria-labelledby="goal-title">
   <form method="dialog" class="row"><h2 id="goal-title">Ask the planner</h2><button class="close" aria-label="Close">×</button></form>
-  <p>Describe one priority in English. The local model ranks options that meet your limits. Edit numbers in Workload.</p>
+  <p>Try “price over speed” to compare two quotes in Agent trace. The first priority decides the pick. Edit numbers in Workload.</p>
   <form id="ask-form">
     <label for="question">What matters most?</label>
     <input id="question" autocomplete="off" maxlength="140" required placeholder="Which plan gives me room to grow?" autofocus>

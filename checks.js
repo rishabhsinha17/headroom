@@ -5,7 +5,7 @@ export async function checks({entry,definition,decide,home}) {
   invalid.tools.push(invalid.tools[0]);
   const cycle = structuredClone(definition);
   const name = entry.front_man;
-  cycle.tools[0].command='Delegate sizing to '+name+' and bursts to surge.';
+  cycle.tools[0].command='Delegate sizing to '+name+' and bursts to '+cycle.tools[0].tools[1]+'.';
   cycle.tools.find(t=>t.name===name).tools[0]=name;
   const deny = reader({home,approve:()=>false,fetcher:()=>{throw Error('Unexpected request.');}});
   const tests = [

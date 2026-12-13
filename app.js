@@ -12,7 +12,7 @@ function append(id,text) {
   const li=document.createElement('li');
   li.textContent=text;
   el(id).append(li);
-  if(el(id).children.length>40) el(id).firstElementChild.remove();
+  if(el(id).children.length>64) el(id).firstElementChild.remove();
 }
 function contact(text) {
   append('contacts',text);
@@ -108,7 +108,7 @@ function render(input,out){
   el('show-burst').hidden=!input.burst;
   el('burst-note').textContent=input.burst
     ? `${input.demand} → ${out.peak.demand} req/s · ${out.peak.percent}% of peak. The forecast runs locally.`
-    : 'Use a second agent’s sample of 20 launch windows.';
+    : 'Apply a second agent’s sample of launch traffic.';
   showRow(out.best);
 }
 
@@ -146,7 +146,7 @@ function setBurst(enabled){
   el('burst').setAttribute('aria-pressed',String(enabled));
   el('burst-label').textContent=enabled?'Remove traffic burst':'Test a traffic burst';
   el('bundled').hidden=true;
-  if(!enabled) el('burst-note').textContent='Use a second agent’s sample of 20 launch windows.';
+  if(!enabled) el('burst-note').textContent='Apply a second agent’s sample of launch traffic.';
 }
 function consent({origin,path,purpose}){
   const dialog=el('consent');

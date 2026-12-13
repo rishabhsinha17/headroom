@@ -15,9 +15,11 @@
   ],
   "llm_router": {
     "transport": "in-browser",
-    "model": "headroom-unigram-v1",
+    "model": "headroom-tool-gru-v2",
     "mock": false,
-    "description": "Local intent language models with constrained tool selection. No remote model or API key."
+    "description": "A 24-unit gated recurrent neural network. CPU inference in this tab predicts objectives and tool actions. No remote model or key.",
+    "weights": "./router.json",
+    "sha256": "633a769c9bd5a5219178ee0596fbd5134bcd46599c6ce02c1323d4548b12c87c"
   },
   "allowed_peers": [
     "https://raw.githubusercontent.com"
