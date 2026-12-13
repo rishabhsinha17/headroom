@@ -1,0 +1,14 @@
+{
+  "version": "sample-1",
+  "source": "synthetic",
+  "loadPercent": [25,50,75,90,100],
+  "profiles": [
+    {"id":"eco","name":"Eco","cents":12,"rps":35,"p95":[62,75,100,123,145]},
+    {"id":"batch","name":"Batch","cents":24,"rps":90,"p95":[48,60,82,96,105]},
+    {"id":"edge-mini","name":"Edge Mini","cents":24,"rps":65,"p95":[34,47,61,76,80]},
+    {"id":"edge-a","name":"Edge A","cents":24,"rps":80,"p95":[31,44,58,70,80]},
+    {"id":"edge-b","name":"Edge B","cents":24,"rps":80,"p95":[28,46,62,75,80]},
+    {"id":"sprint","name":"Sprint","cents":37,"rps":75,"p95":[15,19,26,34,45]},
+    {"id":"scale","name":"Scale","cents":48,"rps":200,"p95":[29,36,48,54,60]}
+  ]
+}

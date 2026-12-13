@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "headroom": {
+      "surge": "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/surge"
+    }
+  }
+}

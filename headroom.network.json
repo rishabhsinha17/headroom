@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "name": "headroom",
+    "front_man": "planner",
+    "description": "Size a single service across identical replicas. All prices and capacity curves are fictional.",
+    "output_schemas": {
+      "planner": {"type":"object","properties":{"status":{"enum":["recommended","infeasible"]},"spec":{"type":"object","properties":{"objective":{"type":"string","enum":["cost","latency","capacity"]},"demand":{"type":"integer","minimum":1,"maximum":15000},"limit":{"type":"integer","minimum":1,"maximum":5000},"budget":{"type":"integer","minimum":0,"maximum":2000},"reserve":{"type":"boolean"}},"required":["objective","demand","limit","budget","reserve"],"additionalProperties":false},"best":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"families":{"type":"array","items":{"$ref":"#/$defs/fleet"}},"count":{"type":"integer"},"passing":{"type":"integer"},"changes":{"type":"object","additionalProperties":{"type":"integer"}},"smaller":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"cheapest":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"peak":{"type":"object","properties":{"percent":{"type":"integer","minimum":100,"maximum":300},"demand":{"type":"integer","minimum":1,"maximum":15000}},"required":["percent","demand"],"additionalProperties":false},"next":{"anyOf":[{"type":"null"},{"type":"object","properties":{"baseline":{"type":"integer"},"demand":{"type":"integer"},"best":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"minimumBudget":{"type":["integer","null"]}},"required":["baseline","demand","best","minimumBudget"],"additionalProperties":false}]},"baselinePlan":{"anyOf":[{"type":"null"},{"type":"object","properties":{"demand":{"type":"integer"},"best":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]}},"required":["demand","best"],"additionalProperties":false}]}},"required":["status","spec","best","families","count","passing","changes","smaller","cheapest","peak","next","baselinePlan"],"additionalProperties":false,"$defs":{"fleet":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"count":{"type":"integer"},"online":{"type":"integer"},"cost":{"type":"integer"},"p95":{"type":["integer","null"]},"healthy":{"type":["integer","null"]},"ceiling":{"type":"integer"},"spare":{"type":"integer"},"gaps":{"type":"object","additionalProperties":{"type":"integer"}},"feasible":{"type":"boolean"}},"required":["id","name","count","online","cost","p95","healthy","ceiling","spare","gaps","feasible"],"additionalProperties":false}}},
+      "engineer": {"type":"object","properties":{"status":{"enum":["recommended","infeasible"]},"spec":{"type":"object","properties":{"objective":{"type":"string","enum":["cost","latency","capacity"]},"demand":{"type":"integer","minimum":1,"maximum":15000},"limit":{"type":"integer","minimum":1,"maximum":5000},"budget":{"type":"integer","minimum":0,"maximum":2000},"reserve":{"type":"boolean"}},"required":["objective","demand","limit","budget","reserve"],"additionalProperties":false},"best":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"families":{"type":"array","items":{"$ref":"#/$defs/fleet"}},"count":{"type":"integer"},"passing":{"type":"integer"},"changes":{"type":"object","additionalProperties":{"type":"integer"}},"smaller":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]},"cheapest":{"anyOf":[{"$ref":"#/$defs/fleet"},{"type":"null"}]}},"required":["status","spec","best","families","count","passing","changes","smaller","cheapest"],"additionalProperties":false,"$defs":{"fleet":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"count":{"type":"integer"},"online":{"type":"integer"},"cost":{"type":"integer"},"p95":{"type":["integer","null"]},"healthy":{"type":["integer","null"]},"ceiling":{"type":"integer"},"spare":{"type":"integer"},"gaps":{"type":"object","additionalProperties":{"type":"integer"}},"feasible":{"type":"boolean"}},"required":["id","name","count","online","cost","p95","healthy","ceiling","spare","gaps","feasible"],"additionalProperties":false}}}
+    }
+  },
+  "llm_config": {
+    "model_name": "headroom-unigram-v1"
+  },
+  "max_steps": 8,
+  "sly_data_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "tools": [
+    {
+      "name": "planner",
+      "function": {
+        "description": "Pick the requested objective and delegate fleet sizing. Burst mode requires a separately approved surge network.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 140
+            },
+            "demand": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "budget": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "reserve": {
+              "type": "boolean"
+            },
+            "burst": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "goal",
+            "demand",
+            "limit",
+            "budget",
+            "reserve",
+            "burst"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Infer the priority from the goal. Ask for clarification if ambiguous. For burst mode call the surge network with only demand. Pass the adjusted demand, latency limit in ms, budget in cents per hour, reserve flag and objective to engineer. Return the recommendation or exact one-constraint repairs. For a burst compare with the baseline. Recheck the first load above the selected fleet’s compliant capacity.",
+      "tools": [
+        "engineer",
+        "surge"
+      ],
+      "command": "Delegate sizing to engineer and bursts to surge.",
+      "allow": {
+        "to_downstream": {
+          "sly_data": {}
+        },
+        "from_downstream": {
+          "sly_data": {}
+        }
+      }
+    },
+    {
+      "name": "engineer",
+      "function": {
+        "description": "Compare one to twelve replicas, applying a one-replica outage when requested.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "objective": {
+              "type": "string",
+              "enum": [
+                "cost",
+                "latency",
+                "capacity"
+              ]
+            },
+            "demand": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 15000
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "budget": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "reserve": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "objective",
+            "demand",
+            "limit",
+            "budget",
+            "reserve"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Use the local read_curves MCP tool when available. Run the read-only size_options site action with these numeric limits. Report only the grounded fleet, alternatives and any single-limit repairs. Never provision resources.",
+      "tools": [],
+      "command": "Read read_curves and evaluate with size_options."
+    }
+  ],
+  "link_slots": {
+    "surge": {}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model":"headroom-unigram-v1",
+  "cost":[
+    "minimize hourly cost", "cheapest price per hour", "find the cheapest fleet", "save money and cut spending",
+    "lowest cost", "which option costs least", "reduce expenses", "I want to pay less", "keep it affordable",
+    "smallest bill", "spend less money", "make it cheaper", "lowest price", "the most economical choice", "cheap"
+  ],
+  "latency":[
+    "minimize latency", "lowest p95 latency", "make it faster", "fastest response", "fastest fleet",
+    "reduce delay", "optimize speed", "shortest response time", "give me speed", "improve responsiveness",
+    "quickest replies", "make it quick", "low lag", "faster responses", "fast"
+  ],
+  "capacity":[
+    "maximize spare capacity", "most traffic", "more room to grow", "largest headroom", "highest throughput",
+    "handle the most requests", "maximize capacity", "spare room", "increase throughput", "maximum rps",
+    "support growth", "more peak traffic", "handle spikes", "most headroom", "biggest buffer"
+  ]
+}

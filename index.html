@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Headroom · Capacity planner</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#controls">Skip to workload</a>
+<header><div class="shell nav">
+  <div class="brand"><img src="./mark.svg" width="34" height="34" alt="">Headroom</div>
+  <span class="sample">Synthetic data</span>
+  <nav aria-label="Tools">
+    <button id="method" class="plain">How it works</button>
+    <button id="open-trace" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8v8m14-8v8M8 5h8M8 19h8"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg>Agent trace</button>
+    <button id="save" title="Save the recommendation and full comparison as JSON" class="primary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save plan</button>
+  </nav>
+</div></header>
+<main class="shell">
+  <div class="intro">
+    <div><h1>Capacity planner</h1><p>Find a fleet that meets your latency target at peak load.</p></div>
+    <div class="priority">
+      <fieldset class="segments" id="priority"><legend class="sr">Optimize for</legend>
+        <label><input type="radio" name="goal" value="cost" checked><span>Lowest cost</span></label>
+        <label><input type="radio" name="goal" value="latency"><span>Fastest</span></label>
+        <label><input type="radio" name="goal" value="capacity"><span>Most headroom</span></label>
+      </fieldset>
+      <button id="ask" class="outlined"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 9h8m-8 3h4"/></svg>Ask</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to run the planner. All calculations stay in this tab.</noscript>
+  <div class="layout">
+    <section class="controls card" aria-labelledby="workload" id="controls">
+      <div class="row"><h2 id="workload">Workload</h2><button class="link" id="jump">See results ↑</button><button class="link" id="reset">Reset</button></div>
+      <div class="fields">
+        <div class="field">
+          <label for="demand">Peak traffic</label>
+          <div class="number">
+            <button data-step="-10" aria-label="Remove 10 requests per second">−</button>
+            <input type="number" id="demand" min="1" max="5000" step="1" value="120" inputmode="numeric" aria-describedby="trafficUnit trafficError" required>
+            <span id="trafficUnit">req/s</span>
+            <button data-step="10" aria-label="Add 10 requests per second">+</button>
+          </div>
+          <p class="field-error" id="trafficError" hidden>Enter 1–5,000 whole requests per second.</p>
+        </div>
+        <div class="field">
+          <label for="limit">p95 latency limit</label>
+          <div class="number">
+            <button data-step="-5" aria-label="Tighten latency by 5 milliseconds">−</button>
+            <input type="number" id="limit" min="1" max="5000" step="1" value="90" inputmode="numeric" aria-describedby="limitUnit limitError" required>
+            <span id="limitUnit">ms</span>
+            <button data-step="5" aria-label="Relax latency by 5 milliseconds">+</button>
+          </div>
+          <p class="field-error" id="limitError" hidden>Enter 1–5,000 whole milliseconds.</p>
+        </div>
+        <div class="field">
+          <label for="budget">Hourly budget</label>
+          <div class="number">
+            <button data-step="-0.1" aria-label="Subtract 10 cents per hour">−</button>
+            <input type="number" id="budget" min="0" max="20" step="0.01" value="1.00" inputmode="decimal" aria-describedby="budgetUnit budgetError" required>
+            <span id="budgetUnit">USD/h</span>
+            <button data-step="0.1" aria-label="Add 10 cents per hour">+</button>
+          </div>
+          <p class="field-error" id="budgetError" hidden>Use $0–$20 with up to two decimal places.</p>
+        </div>
+      </div>
+      <label class="toggle">
+        <span><b>Survive one outage</b><small>Keep one replica offline in the test.</small></span>
+        <input type="checkbox" id="reserve" role="switch" checked>
+      </label>
+      <div class="burst-block">
+        <button id="burst" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 15 5-6 4 5 8-10m-6 0h6v6M3 20h18"/></svg><span id="burst-label">Test a traffic burst</span></button>
+        <p id="burst-note">Use a second agent’s sample of 20 launch windows.</p>
+        <button id="show-burst" class="link" hidden>Inspect the burst sample ↗</button>
+        <button id="bundled" class="link" hidden>Use the bundled forecast</button>
+      </div>
+    </section>
+    <section id="results" aria-label="Plan results">
+      <div class="empty card" id="waiting"><h2 id="wait-title">Loading the local model…</h2>
+        <p id="wait-body">Serve the site over HTTP to load its JSON files.</p>
+        <button id="retry" class="outlined" hidden>Try again</button>
+      </div>
+      <div class="hero" id="hero" hidden>
+        <div class="hero-head">
+          <div><div id="tag" class="eyebrow"></div><h2 id="winner"></h2></div>
+          <div id="price"></div>
+        </div>
+        <div id="metrics"></div>
+        <div class="graph">
+          <div class="row chart-heading"><h3>Latency under load</h3><div class="legend"><span>p95</span><span>Limit</span></div></div>
+          <div id="plot"></div>
+        </div>
+        <div class="explain"><p id="why"></p><button id="back" hidden>Back to pick</button></div>
+      </div>
+      <div class="empty card" id="no-fit" hidden>
+        <div class="eyebrow">No qualifying fleets</div>
+        <h2>No fleet fits these limits</h2>
+        <p id="no-fit-copy"></p>
+        <div id="changes"></div>
+        <p class="muted" id="repair-info"></p>
+      </div>
+    </section>
+  </div>
+  <section class="growth card" id="growth" aria-label="Capacity threshold" hidden>
+    <svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect width="44" height="44" rx="12" fill="#d1f67c"/>
+      <path d="M10 30h9v-8h8v-8h7m-4-4 4 4-4 4" stroke="#164c41" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div><h2 id="growth-title"></h2><p id="growth-body"></p></div>
+    <button class="outlined" id="test-next">Test this peak →</button>
+  </section>
+  <div id="restore" hidden><button class="link" id="undo">Restore previous peak</button></div>
+  <p class="sr" role="status" id="announce"></p>
+  <p role="alert" id="alert" hidden></p>
+  <section id="compare" class="card" aria-labelledby="alternatives" hidden>
+    <div class="comparison-heading">
+      <div><h2 id="alternatives">Compare fleets</h2><p id="summary"></p></div>
+      <div class="choices">
+        <label class="sr" for="scenario">Example workload</label>
+        <select id="scenario">
+          <option value="">Try an example…</option>
+          <option value="default">Product launch</option>
+          <option value="tight">Tight budget</option>
+          <option value="instant">Low latency</option>
+          <option value="busy">High traffic</option>
+        </select>
+      </div>
+    </div>
+    <table>
+      <caption class="sr">Best available fleet per profile. Select a profile name to inspect its curve.</caption>
+      <thead><tr><th scope="col">Fleet</th><th scope="col">Online</th><th scope="col">p95</th><th scope="col">Headroom</th><th scope="col">Cost / h</th><th scope="col">Result</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="table-note">Choose a fleet to inspect it. For excluded profiles, the table shows the smallest fleet that can handle the load or the largest affordable attempt. If neither exists, it shows a single replica.</p>
+  </section>
+  <footer><span>Fictional profiles · Calculated in this tab · No deployments<br>OpenAI Codex helped design, build and test Headroom.</span>
+    <div><button id="verify" class="link">Check a saved plan</button><a href="./agent-manifest.json">Manifest</a><a href="./headroom.network.json">Network</a></div>
+  </footer>
+</main>
+
+<dialog id="forecast-detail" aria-labelledby="forecast-title">
+  <form method="dialog" class="row"><h2 id="forecast-title">Burst comparison</h2><button class="close" aria-label="Close">×</button></form>
+  <p id="forecast-origin"></p>
+  <div id="forecast-chart"></div>
+  <p id="forecast-caption"></p>
+  <div id="before-after"></div>
+  <p>These fictional launch windows illustrate the effect of sudden demand. Each bar is a percentage of baseline traffic. The taller the bar, the larger the burst.</p>
+</dialog>
+<dialog id="info-dialog" aria-labelledby="info-title">
+  <form method="dialog" class="row"><h2 id="info-title">How it works</h2><button class="close" aria-label="Close">×</button></form>
+  <p>Headroom compares seven fictional service profiles at one to twelve replicas each. Every replica costs money, even when offline. Nothing is provisioned.</p>
+  <h3>How much traffic can a fleet take?</h3>
+  <p>Traffic is split evenly. At each load we use the next measured utilization step in the sample curve. Above full capacity we report overload. The 95th percentile (p95) represents the latency met by 95% of requests.</p>
+  <p>Headroom is the maximum whole requests per second within your p95 limit minus your test traffic. A negative number means a shortfall. The planner then checks the first whole baseline rate at which the selected fleet would fail. A different plan might become cheaper earlier.</p>
+  <h3>What breaks a tie?</h3>
+  <p>The selected priority comes first. Remaining ties go to lower cost, lower latency, more headroom, then profile ID. A burst uses the 19th smallest of 20 simulated peak percentages and rounds traffic up.</p>
+  <h3>Where do the numbers come from?</h3>
+  <p>The local planner classifies short English goals using word frequencies. A second agent reads the <a href="./fleet.json">synthetic curves</a> through an in-tab MCP tool and evaluates each fleet. The optional forecast agent supplies a stress scenario. It receives only the baseline rate, inside this tab.</p>
+  <p>Use the numbers to explore trade-offs. Real deployments need load tests, queueing and recovery measurements, and actual prices.</p>
+</dialog>
+<dialog id="trace-dialog" aria-labelledby="trace-title">
+  <form method="dialog" class="row"><h2 id="trace-title">Agent trace</h2><button class="close" aria-label="Close">×</button></form>
+  <p>Each run starts fresh. The caller keeps its own model. The tools read synthetic data only.</p>
+  <h3>Last run</h3><ol id="events"></ol>
+  <details><summary>Files and consent</summary><ol id="contacts"></ol></details>
+  <button class="outlined" id="diagnose">Run four offline protocol checks</button>
+  <div id="diagnostics" role="status"></div>
+</dialog>
+<dialog id="consent" aria-labelledby="consent-title">
+  <form method="dialog">
+    <div class="eyebrow" id="phase"></div><h2 id="consent-title">Connect to the burst agent?</h2>
+    <p id="contact-purpose"></p><code id="destination"></code>
+    <p>Only the file is requested. No workload, cookies or keys are sent. The agent runs here in your tab.</p>
+    <div class="right"><button class="outlined" value="no" autofocus>Cancel</button><button class="primary" value="yes">Allow this request</button></div>
+  </form>
+</dialog>
+<dialog id="goal-dialog" aria-labelledby="goal-title">
+  <form method="dialog" class="row"><h2 id="goal-title">Ask the planner</h2><button class="close" aria-label="Close">×</button></form>
+  <p>Describe one priority in English. The local model ranks options that meet your limits. Edit numbers in Workload.</p>
+  <form id="ask-form">
+    <label for="question">What matters most?</label>
+    <input id="question" autocomplete="off" maxlength="140" required placeholder="Which plan gives me room to grow?" autofocus>
+    <div class="suggestions"><button type="button">Spend less</button><button type="button">Reduce delay</button><button type="button">Handle spikes</button></div>
+    <p class="field-error" id="goal-error" role="alert" hidden></p>
+    <button type="submit" class="primary">Find a plan</button>
+  </form>
+</dialog>
+<dialog id="replay" aria-labelledby="replay-title">
+  <form method="dialog" class="row"><h2 id="replay-title">Check a saved plan</h2><button class="close" aria-label="Close">×</button></form>
+  <p>Choose a Headroom JSON export. The planner recomputes the decision locally with the bundled sample and compares all fields. Your current workload stays unchanged.</p>
+  <label for="receipt">Saved plan</label>
+  <input type="file" id="receipt" accept=".json,application/json">
+  <p id="verification" role="status"></p>
+</dialog>
+</body>
+</html>

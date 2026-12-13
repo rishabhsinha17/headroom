@@ -1,0 +1,60 @@
+{
+  "brand": "Headroom",
+  "networks": [
+    {
+      "name": "headroom",
+      "front_man": "planner",
+      "hocon": "./headroom.network.json",
+      "description": "Choose a service fleet under a peak load, latency target, outage and cost ceiling.",
+      "sample_queries": [
+        "Which option costs least?",
+        "Give me the fastest response",
+        "Maximize spare capacity"
+      ]
+    }
+  ],
+  "llm_router": {
+    "transport": "in-browser",
+    "model": "headroom-unigram-v1",
+    "mock": false,
+    "description": "Local intent language models with constrained tool selection. No remote model or API key."
+  },
+  "allowed_peers": [
+    "https://raw.githubusercontent.com"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "Same site or explicitly listed companion. Confirm every cross-origin request.",
+    "sha256": {
+      "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/agent-manifest.json": "4414ad26ddd964952135d512cc07859069d65196d00d1e3b4ae98834f771546e",
+      "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/surge.network.json": "fde66882be5ecad067fc8f8ccee98021cd56859cc28711abab5dc00113fa3691"
+    }
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "headroom",
+        "front_man": "planner",
+        "url": "headroom"
+      }
+    ],
+    "imports": [
+      "surge"
+    ]
+  },
+  "actions": {
+    "version": 1,
+    "module": "./actions.js",
+    "agentTools": [
+      "size_options"
+    ]
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": false
+  }
+}
