@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "name": "surge",
+    "description": "A fictional traffic peer providing a peak multiplier estimated from twenty synthetic launch windows.",
+    "front_man": "forecast",
+    "output_schemas": {
+      "forecast": {"type":"object","properties":{"percent":{"type":"integer","minimum":100,"maximum":300},"demand":{"type":"integer","minimum":1,"maximum":15000}},"required":["percent","demand"],"additionalProperties":false}
+    }
+  },
+  "llm_config": {
+    "model_name": "empirical-quantile-v1"
+  },
+  "max_steps": 2,
+  "sly_data_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  },
+  "tools": [
+    {
+      "name": "forecast",
+      "function": {
+        "description": "Estimate a surge rate from only the supplied integer demand.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "demand": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            }
+          },
+          "required": [
+            "demand"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Sort the synthetic percentages in the command. Estimate the requested nearest-rank percentile. Multiply demand by that percentage divided by 100, round up to a whole request per second and return integer demand and percent. No other inputs are needed.",
+      "tools": [],
+      "command": "Use percentile 95 of [118, 125, 108, 116, 150, 122, 135, 119, 132, 110, 107, 114, 120, 121, 147, 159, 109, 105, 126, 130]."
+    }
+  ]
+}

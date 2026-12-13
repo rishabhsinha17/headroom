@@ -1,0 +1,8 @@
+{
+  "brand":"Burst window",
+  "networks":[{"name":"surge","front_man":"forecast","hocon":"./surge.network.json","description":"Apply the empirical 95th percentile of synthetic traffic peaks to a baseline rate."}],
+  "llm_router":{"transport":"in-browser","model":"empirical-quantile-v1","mock":false},
+  "allowed_peers":[],
+  "peer_policy":{"mode":"closed","deny_origins":[]},
+  "linking":{"protocol":"nsdeploy-link/v1","exports":[{"network":"surge","front_man":"forecast","url":"surge"}],"imports":[]}
+}
