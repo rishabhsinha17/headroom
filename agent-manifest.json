@@ -28,7 +28,9 @@
     "note": "Same site or explicitly listed companion. Confirm every cross-origin request.",
     "sha256": {
       "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/agent-manifest.json": "4414ad26ddd964952135d512cc07859069d65196d00d1e3b4ae98834f771546e",
-      "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/surge.network.json": "fde66882be5ecad067fc8f8ccee98021cd56859cc28711abab5dc00113fa3691"
+      "https://rishabhsinha17.github.io/headroom/peer/agent-manifest.json": "4414ad26ddd964952135d512cc07859069d65196d00d1e3b4ae98834f771546e",
+      "https://raw.githubusercontent.com/rishabhsinha17/headroom/30f7ffd81edba31ee809f6524b5eb323f4ea73dc/peer/surge.network.json": "fde66882be5ecad067fc8f8ccee98021cd56859cc28711abab5dc00113fa3691",
+      "https://rishabhsinha17.github.io/headroom/peer/surge.network.json": "fde66882be5ecad067fc8f8ccee98021cd56859cc28711abab5dc00113fa3691"
     }
   },
   "linking": {
